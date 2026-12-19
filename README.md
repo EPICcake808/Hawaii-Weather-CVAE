@@ -4,9 +4,11 @@ Say you save your game with a storm just off the coast of the Big Island. If you
 
 That was the idea behind my final project for ICS 691C at UH Mānoa. I trained a conditional variational autoencoder (CVAE) to take one weather map of Hawaiʻi and generate the next one three hours later. Feeding each new map back in gives me a full day in eight steps.
 
+[Final report (PDF)](Hawaii_Weather_Report.pdf) · [Final test results](#final-test-on-2025-data) · [Trained model](weights/hawaii.pt)
+
 ## Running it
 
-I used Python 3.12 and PyTorch 2.7.1. The [trained model](weights/hawaii.pt) and a sample day are included. The demo runs on CPU or CUDA.
+I used Python 3.12 and PyTorch 2.7.1. The model, a sample day and the data for both evaluations are included. Run these commands from the repository root. The demo runs on CPU or CUDA.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -25,27 +27,47 @@ Try `python generate.py --seed 42` for a different pair. The raw maps are in `ru
 
 I used a CVAE so I could sample different outcomes from the same starting conditions. During training, the encoder uses the next map to help reconstruct it. The model also learns a distribution it can sample from using just the weather available so far. The KL term encourages the two distributions to agree.
 
-Rain gave me the most trouble. Early versions would take an existing storm and fade it out over the next few steps. I used the wind fields to move the rain, then let the network learn how much should disappear or form. A classifier looks at the starting map and decides when to use an extra rain correction.
+Rain gave me the most trouble. Early versions would take an existing storm and fade it out over the next few steps. I used the wind fields to move the rain, then let the network learn how much should disappear or form. For wet starts, I fine-tuned the two outputs that control rain growth and decay. On calmer maps, a classifier decides when to adjust the rainfall. A separate model learned to add rain where the generator tended to miss it.
 
 The [CVAE](weather/model.py), [loss functions](weather/losses.py) and [forecast loop](weather/forecast.py) are the best places to start reading the code.
 
-## Results
+## Final test on 2025 data
+
+To reproduce Table 6 in the [report](Hawaii_Weather_Report.pdf), run
+
+```bash
+python test_2025/run.py
+```
+
+The script uses the CPU and writes a new copy of the scores to `test_2025/rerun/`. The four weeks in February, May, August and November 2025 were set aside until the model was frozen. They gave me 88 starting maps, six hours apart. Consecutive forecasts overlap.
+
+| Model | First-run MAE | First-run hits | Hits in any of 8 runs | False heavy-rain cells per quiet map |
+| --- | ---: | ---: | ---: | ---: |
+| Persistence | 0.417 mm | 1/11 | — | 0.59 |
+| Base CVAE | 0.309 mm | 0/11 | 3/11 | 3.18 |
+| CVAE with rain corrections | 0.368 mm | 4/11 | 6/11 | 8.16 |
+
+Mean absolute error (MAE) covers rainfall in the last six hours of each day. Persistence assumes the starting rainfall rate stays constant, so it gives the same answer every time.
+
+A cell counts as heavy if it receives at least 10 mm in six hours. In 11 cases, the region went from two or fewer heavy cells to at least eight in ERA5. A hit means at least one generated heavy cell was in the right place. The last column averages false alarms over 37 quiet starts with two or fewer heavy cells initially and none at the end.
+
+The base CVAE had the lowest average error but missed all 11 developing cases on the first run. The corrections caught four of them and also produced more false alarms. For a game, I care about the first run because that's the one the player sees.
+
+[Test setup](test_2025/README.md) · [Final scores](test_2025/summary.csv) · [Results by start](test_2025/cases.csv)
+
+## Validation on 2019 data
 
 ```bash
 python evaluate.py --device cpu
 ```
 
-I compared the last six hours of rainfall across 176 starts from eight weeks in 2019. Persistence keeps the initial rainfall rate constant.
+I used eight weeks in 2019 to compare model versions during development. This command scores 176 starts, including 21 developing cases, and saves the results in `runs/evaluation/`.
 
 | Model | First-run MAE | First-run hits | Hits in any of 8 runs | False heavy-rain cells per quiet start |
 | --- | ---: | ---: | ---: | ---: |
 | Persistence | 1.031 mm | 6/21 | 6/21 | 0.25 |
 | Base CVAE | 0.691 mm | 1/21 | 2/21 | 0.06 |
 | CVAE with rain corrections | 0.859 mm | 4/21 | 9/21 | 2.67 |
-
-A heavy-rain cell gets at least 10 mm in six hours. In 21 cases the region went from two or fewer heavy cells to at least eight. A hit means at least one generated heavy cell overlapped one in ERA5. Quiet cases started with two or fewer and ended with zero.
-
-The base CVAE had the lowest mean absolute error (MAE) and still missed 20 of the 21 cases on the first run. The corrections helped, but I got more false alarms too. For a game I care about that first run since it's the one the player actually sees.
 
 [CPU scores](results/summary.csv) · [Scores by starting map](results/cases.csv) · [Earlier GPU experiments](results/gpu_experiments.csv)
 
@@ -60,7 +82,7 @@ python train.py --smoke
 python generate.py --checkpoint runs/smoke/hawaii.pt --out runs/smoke/demo
 ```
 
-For the full run I used 2022 and 2023 for training and eight weeks in 2024 to select the CVAE checkpoint. The download script needs Python 3.12 and access to the public ERA5 archive.
+For the full run I used 2022 and 2023 for training and eight weeks in 2024 to select the CVAE checkpoint. Epoch 34 had the lowest validation score. The [training log](test_2025/evidence/base_epochs.csv) and [model comparisons](test_2025/evidence/) are included. The download script needs Python 3.12 and access to the public ERA5 archive.
 
 ```bash
 python -m pip install icechunk==2.3.1 zarr==3.4.2

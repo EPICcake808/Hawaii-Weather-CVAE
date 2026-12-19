@@ -1,0 +1,77 @@
+{
+  "nominee": "four_world_joint",
+  "seeds": [
+    41,
+    109
+  ],
+  "shift_grid": [
+    -3.0,
+    -1.5,
+    0.0,
+    1.5,
+    3.0
+  ],
+  "rule": {
+    "calibration": "On original 2024 development, compare logit offsets −3, −1.5, 0, 1.5 and 3 to the parent quiet area. If the closest value is more than 0.10 cell away, refine a measured sign-changing interval up to three times. Prefer offsets within +0.5 and break ties toward zero.",
+    "selection": "Other historical weeks only. Mean over training seeds. Require more any-of-eight formation hits, smaller mean first-world location distance, quiet false area <= parent +0.5 and ongoing/clearing size-error safeguards. Rank eligible arms by hit count then distance then predeclared arm order.",
+    "fresh": "Freeze the offsets and nominee before opening the dedicated fresh calendar cohort. Report each arm without changing the nomination. Research comparisons do not replace the release.",
+    "distance": "Symmetric mean nearest heavy-cell distance, in grid cells on the first generated world for developing starts. An empty forecast receives the central grid diagonal, 89.10 cells.",
+    "seed": "Eight worlds per opening. Historical seed 8191 + original zero-based pair offset, even for selected pairs. Fresh seed 43189 + chronological pair offset."
+  },
+  "offset_deltas": {
+    "pointwise": 0.0,
+    "seed_41/no_risk": 0.375,
+    "seed_41/risk": 0.5625,
+    "seed_41/expanded_direct": 0.75,
+    "seed_41/expanded_pretrain": 0.75,
+    "seed_41/four_world_independent": 0.75,
+    "seed_41/four_world_joint": 0.375,
+    "seed_109/no_risk": 0.375,
+    "seed_109/risk": 0.5625,
+    "seed_109/expanded_direct": 0.75,
+    "seed_109/expanded_pretrain": 0.75,
+    "seed_109/four_world_independent": 0.75,
+    "seed_109/four_world_joint": 0.375,
+    "seed_41/risk_shifted": 0.5625,
+    "seed_109/risk_shifted": 0.5625
+  },
+  "updates_per_arm": {
+    "seed_41/no_risk": 192,
+    "seed_41/risk": 192,
+    "seed_41/expanded_direct": 192,
+    "seed_41/expanded_pretrain": 192,
+    "seed_41/four_world_independent": 192,
+    "seed_41/four_world_joint": 192,
+    "seed_109/no_risk": 192,
+    "seed_109/risk": 192,
+    "seed_109/expanded_direct": 192,
+    "seed_109/expanded_pretrain": 192,
+    "seed_109/four_world_independent": 192,
+    "seed_109/four_world_joint": 192
+  },
+  "diagnostic_only": "risk_shifted uses the risk arm's weights and calibrated offset. Each risk map is shifted 32 cells on both central-grid axes.",
+  "qualification_failures": {
+    "no_risk": [
+      "any8_hits",
+      "first_location"
+    ],
+    "risk": [
+      "any8_hits"
+    ],
+    "expanded_direct": [
+      "any8_hits"
+    ],
+    "expanded_pretrain": [
+      "any8_hits"
+    ],
+    "four_world_independent": [
+      "any8_hits"
+    ],
+    "four_world_joint": []
+  },
+  "fresh_nominee_failures": [
+    "any8_hits",
+    "first_location"
+  ],
+  "fresh_result": "unconfirmed on fresh sample"
+}

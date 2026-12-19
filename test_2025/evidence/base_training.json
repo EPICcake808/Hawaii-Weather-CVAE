@@ -1,0 +1,27 @@
+{
+  "run": {
+    "format": "hawaii_regional_3h_v1",
+    "data": "e52d0ddc48c8a7aeef75f347fcbc1d438929c50483eaf808c33c3fbbfd79a9bd",
+    "seed": 27,
+    "epochs": 60,
+    "steps_per_epoch": 120,
+    "batch": 6,
+    "width": 24,
+    "latent": 4,
+    "lr": 0.00025,
+    "active_fraction": 0.2,
+    "patience": 12,
+    "smoke": false,
+    "precision": "auto",
+    "validation_batch": 2,
+    "objective_version": 1
+  },
+  "torch": "2.7.1+cu126",
+  "math": "torch.bfloat16",
+  "hardware": "NVIDIA GeForce RTX 3080 Ti",
+  "microbatch": 3,
+  "best_epoch": 34,
+  "best_validation_selection_score": 0.31522104976465926,
+  "epochs_completed": 46,
+  "selection": "0.75 × five-field CRPS + 0.25 × rain CRPS on validation starts, averaged over four leads"
+}
